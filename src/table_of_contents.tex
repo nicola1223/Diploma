@@ -1,14 +1,19 @@
-% Зачем: Содержание пишется полужирным шрифтом, по центру всеми заглавными буквами
-% Почему: Пункт 2.2.7 Требований по оформлению пояснительной записки.
-\renewcommand \contentsname{\centerline{\normalsize\normalfont\bfseries\MakeUppercase{содержание}}}
-\setlength\cftbeforetoctitleskip{-1.4cm}
-\setlength{\cftsecindent}{2em} % Устанавливаем отступ для секций (можно изменить значение)
+% Зачем: Заголовок СОДЕРЖАНИЕ — прописными, полужирным, 14 пт, по центру
+% Почему: Пункт 2.2.7 СТП 01-2024 («14–16 пунктов, по центру строки»)
+\renewcommand{\cfttoctitlefont}{\hfill\normalfont\normalsize\bfseries}
+\renewcommand{\cftaftertoctitle}{\hfill}
+\renewcommand{\contentsname}{\MakeUppercase{содержание}}
 
-% Зачем: Не захламлять основной файл
-% Примечание: \small\selectfont злостный хак, чтобы уменьшить размер шрифта в ToC
+% Зачем: подгонка вертикального положения заголовка на странице содержания
+%% (переопределяет cftbeforetoctitleskip из преамбулы)
+\setlength{\cftbeforetoctitleskip}{-1.4cm}
+
+% Зачем: вывод содержания основным шрифтом 14 пт
 {
 \normalsize\selectfont
 \tableofcontents
+% Зачем: номер на странице содержания не ставится, но страница входит в нумерацию
+% Почему: Пункт 2.2.8 СТП 01-2024
 \thispagestyle{empty}
 \newpage
 }
