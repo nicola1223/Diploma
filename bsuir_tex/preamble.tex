@@ -112,10 +112,17 @@
 
 
 % Зачем: Настраивает отступ между таблицей с содержанием и словом СОДЕРЖАНИЕ
-% Почему: Пункт 2.2.7 Требований по оформлению пояснительной записки.
+% Почему: Пункт 2.2.7 СТП 01-2024.
 \usepackage{tocloft}
 \setlength{\cftbeforetoctitleskip}{-1.3cm}
 \setlength{\cftaftertoctitleskip}{1em}
+
+% Зачем: Заголовок СОДЕРЖАНИЕ — прописными, полужирным, 14 пт, по центру
+% Почему: Пункт 2.2.7 СТП 01-2024 («14–16 пунктов, по центру строки»)
+% Зачем: \hspace*{\fill} вместо \hfill — работает в начале строки, где \hfill игнорируется
+\renewcommand{\cfttoctitlefont}{\hspace*{\fill}\normalfont\normalsize\bfseries}
+\renewcommand{\cftaftertoctitle}{\hspace*{\fill}}
+\renewcommand{\contentsname}{\MakeUppercase{содержание}}
 
 % Зачем: Определяет отступы слева для записей в таблице содержания.
 % Почему: Пункт 2.2.7 Требований по оформлению пояснительной записки.
@@ -819,9 +826,17 @@
 % Параметры:
 %% #1 - тип приложения (обязательное / справочное)
 %% #2 - название приложения
-% Зачем: \annexTocIndent — отступ второй и последующих строк в содержании,
-%%   вычисляется динамически по ширине префикса «Приложение А (обязательное) »
+% Зачем: \annexTocIndent — регистр длины, определённый в преамбуле.
+%%   Измеряется один раз в \AtBeginDocument (до чтения .toc), поэтому
+%%   доступен на любом проходе компиляции — в отличие от \xdef-макроса,
+%%   который не определён при первом чтении .toc.
+% Зачем: \texorpdfstring — убирает предупреждения hyperref о недопустимых
+%%   токенах (\hangindent, \hangafter) в PDF-закладках.
 \newlength{\annexTocIndent}
+% Зачем: отступ второй строки записи приложения в содержании.
+%   Значение подобрано для TNR 14pt под ширину «Приложение А (обязательное) ».
+\setlength{\annexTocIndent}{2.98cm}
+
 \newcommand{\annex}[2]{
   \newpage
   \stepcounter{equation_annex}
@@ -830,11 +845,18 @@
     (\textbf{#1})\\
     \textbf{#2}
   \end{center}
-  \settowidth{\annexTocIndent}{Приложение \annexAlph{equation_annex} (#1) }
   \addtocline{section}{%
-    \protect\hangindent=\annexTocIndent\protect\hangafter=1
-    Приложение \annexAlph{equation_annex} (#1) #2%
-  }
+    \texorpdfstring{%
+      % Зачем: \global необходим — tocloft оборачивает содержимое записи в группу
+      %   {\cftsecfont #1}, и без \global \hangindent сбрасывается при выходе
+      %   из группы и не влияет на перенос строки.
+      \global\hangindent=\annexTocIndent\relax
+      \global\hangafter=1\relax
+      Приложение \annexAlph{equation_annex} (#1) #2%
+    }{%
+      Приложение \annexAlph{equation_annex} (#1) #2%
+    }%
+  }%
 }
 
 % Зачем: вывод количества приложений с окончанием

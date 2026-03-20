@@ -35,40 +35,16 @@
 
 Патент частично перекрывается с открытыми публикациями Ballé et al.~\cite{balle2018}, однако содержит запатентованную реализацию bits-back кодирования, практически не описанную в открытых работах.
 
-Структурная схема системы, защищаемой патентом US20200029084A1, представлена в таблице~\ref{tab:google_vae_scheme}.
+Структурная схема системы, защищаемой патентом US20200029084A1, представлена на рисунке~\ref{fig:google_vae_scheme}.
 
-\begin{table}[h]
+\begin{figure}[H]
 \centering
-\caption{Структурная схема VAE-кодека (патент US20200029084A1)}
-\label{tab:google_vae_scheme}
-\small
-\begin{tabular}{c}
-\begin{minipage}{0.9\textwidth}
-\centering
-\textbf{КОДИРОВАНИЕ}\\[0.5em]
-Входное изображение $\mathbf{x}$\\
-$\downarrow$\\
-\fbox{Нейронная сеть-энкодер $q_\phi(\mathbf{z}|\mathbf{x})$}\\
-$\downarrow$\\
-Латентное представление $\mathbf{z}$ (непрерывное)\\
-$\downarrow$\\
-\fbox{Bits-back кодирование + арифметическое кодирование}\\
-$\downarrow$\\
-Битовый поток\\[1em]
+\includegraphics[width=0.85\textwidth]{./media/pdf/patent_google_vae.pdf}
+\caption{Структурная схема VAE-кодека с bits-back кодированием (патент US20200029084A1)}
+\label{fig:google_vae_scheme}
+\end{figure}
 
-\textbf{ДЕКОДИРОВАНИЕ}\\[0.5em]
-Битовый поток\\
-$\downarrow$\\
-\fbox{Арифметическое декодирование + bits-back декодирование}\\
-$\downarrow$\\
-Восстановленное $\hat{\mathbf{z}}$\\
-$\downarrow$\\
-\fbox{Нейронная сеть-декодер $p_\theta(\mathbf{x}|\mathbf{z})$}\\
-$\downarrow$\\
-Реконструкция $\hat{\mathbf{x}}$
-\end{minipage}
-\end{tabular}
-\end{table}
+\vspace{0.5em}
 
 \textbf{Патент US10909728B1 (Google LLC, 2021)~\cite{patent_google_lic2021}:}
 
@@ -92,27 +68,18 @@ $\downarrow$\\
 
 Концептуально решение схоже с подходом Ballé et al.~\cite{balle2018}, однако патентует конкретную реализацию с обучаемым поканальным параметром масштабирования.
 
-Принцип работы системы переменного битрейта (патент US20220224926A1) иллюстрируется схемой в таблице~\ref{tab:qualcomm_scheme}.
+Принцип работы системы переменного битрейта (патент US20220224926A1) иллюстрируется на рисунке~\ref{fig:qualcomm_scheme}.
 
-\begin{table}[h]
+\begin{figure}[H]
 \centering
-\caption{Схема управления битрейтом (патент US20220224926A1)}
-\label{tab:qualcomm_scheme}
-\small
-\begin{tabular}{|p{0.45\textwidth}|p{0.45\textwidth}|}
-\hline
-\textbf{Кодирование} & \textbf{Декодирование} \\
-\hline
-1. Анализ: $\mathbf{y} = f_a(\mathbf{x})$ & 1. Арифметическое декодирование $\hat{\mathbf{y}}'$ \\
-2. Вычисление $s(\lambda, c)$ для каждого канала $c$ & 2. Обратное масштабирование: $\hat{\mathbf{y}} = s \cdot \hat{\mathbf{y}}'$ \\
-3. Масштабирование: $\mathbf{y}' = \mathbf{y}/s$ & 3. Синтез: $\hat{\mathbf{x}} = f_s(\hat{\mathbf{y}})$ \\
-4. Квантование: $\hat{\mathbf{y}}' = \lfloor \mathbf{y}' \rceil$ & \\
-5. Арифметическое кодирование $\hat{\mathbf{y}}'$ & \\
-\hline
-\multicolumn{2}{|c|}{\textbf{Особенность:} параметр $s$ обучается совместно с сетью} \\
-\hline
-\end{tabular}
-\end{table}
+\includegraphics[width=0.75\textwidth]{./media/pdf/patent_qualcomm_bitrate.pdf}
+\caption{Схема управления битрейтом с обучаемым параметром масштабирования (патент US20220224926A1)}
+\label{fig:qualcomm_scheme}
+\end{figure}
+
+\vspace{0.5em}
+
+Следующий рассматриваемый патент использует принципиально иной подход — инвертируемые нейронные сети.
 
 \textbf{Патент US20230379469A1 (2023)~\cite{patent_inn2023}:}
 
@@ -138,33 +105,18 @@ $\downarrow$\\
     \item Единый сжатый поток, декодируемый с различным качеством без перекодирования
 \end{itemize}
 
-Архитектура системы управления качеством при декодировании (патент US12363329) показана в таблице~\ref{tab:tencent_scheme}.
+Архитектура системы управления качеством при декодировании (патент US12363329) показана на рисунке~\ref{fig:tencent_scheme}.
 
-\begin{table}[h]
+\begin{figure}[H]
 \centering
-\caption{Архитектура управления качеством (патент US12363329)}
-\label{tab:tencent_scheme}
-\small
-\begin{tabular}{c}
-\begin{minipage}{0.85\textwidth}
-\centering
-\textbf{Декодер с управлением качеством}\\[0.5em]
-Сжатый битовый поток + целевой QF\\
-$\downarrow$\\
-\fbox{Энтропийное декодирование} $\to$ $\hat{\mathbf{y}}$\\
-$\downarrow$\\
-\fbox{CNN (общие веса)} $\to$ \textbf{SDP} (Shared Decoding Parameters)\\
-$\downarrow$\\
-\fbox{Модуль адаптации качества}\\
-SDP + целевой QF $\to$ \textbf{ADP} (Adaptive Decoding Parameters)\\
-$\downarrow$\\
-\fbox{CNN-декодер с использованием ADP}\\
-$\downarrow$\\
-Выходное изображение с заданным QF\\[0.5em]
-\textit{Преимущество: один битовый поток --- множество уровней качества}
-\end{minipage}
-\end{tabular}
-\end{table}
+\includegraphics[width=0.85\textwidth]{./media/pdf/patent_tencent_quality.pdf}
+\caption{Архитектура управления качеством через адаптивные параметры декодирования (патент US12363329)}
+\label{fig:tencent_scheme}
+\end{figure}
+
+\vspace{0.5em}
+
+Отдельного внимания заслуживает направление сжатия параметров самих нейросетевых моделей.
 
 \textbf{Патент US20210201157 (2021)~\cite{patent_mpeg_nnr2021}:}
 

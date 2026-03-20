@@ -1,14 +1,11 @@
 % Зачем: Заголовок СОДЕРЖАНИЕ — прописными, полужирным, 14 пт, по центру
 % Почему: Пункт 2.2.7 СТП 01-2024 («14–16 пунктов, по центру строки»)
-\renewcommand{\cfttoctitlefont}{\hfill\normalfont\normalsize\bfseries}
-\renewcommand{\cftaftertoctitle}{\hfill}
+\renewcommand{\cfttoctitlefont}{\hspace*{\fill}\normalfont\normalsize\bfseries}
+\renewcommand{\cftaftertoctitle}{\hspace*{\fill}}
 \renewcommand{\contentsname}{\MakeUppercase{содержание}}
 
-% Зачем: подгонка вертикального положения заголовка на странице содержания
-%% (переопределяет cftbeforetoctitleskip из преамбулы)
 \setlength{\cftbeforetoctitleskip}{-1.4cm}
 
-% Зачем: вывод содержания основным шрифтом 14 пт
 {
 \normalsize\selectfont
 \tableofcontents
