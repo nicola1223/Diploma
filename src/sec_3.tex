@@ -56,8 +56,38 @@ API-сервер & FastAPI (Python) & Маршрутизация, управле
 \end{table}
 
 Взаимодействие между подсистемами строится по схеме:
-$$\text{Браузер} \xrightarrow{\text{REST/JSON}} \text{FastAPI} \xrightarrow{\text{инференс}} \text{VAECodec} \xrightarrow{\text{файлы}} \text{Хранилище}$$
-$$\text{FastAPI} \xrightarrow{\text{метаданные}} \text{PostgreSQL}$$
+
+\begin{figure}[H]
+\centering
+\small
+\begin{tabular}{c}
+\hline
+\fbox{\parbox{0.15\textwidth}{\centering \textbf{Браузер}}} \\
+\hline
+$\downarrow$ \\
+\small REST/JSON \\
+$\downarrow$ \\
+\hline
+\fbox{\parbox{0.15\textwidth}{\centering \textbf{FastAPI}}} \\
+\hline
+$\downarrow$ \hspace{2cm} $\downarrow$ \\
+\small инференс \hspace{1.5cm} метаданные \\
+$\downarrow$ \hspace{2cm} $\downarrow$ \\
+\hline
+\fbox{\parbox{0.2\textwidth}{\centering \textbf{VAECodec}}} \hspace{1cm}
+\fbox{\parbox{0.2\textwidth}{\centering \textbf{PostgreSQL}}} \\
+\hline
+$\downarrow$ \\
+\small файлы \\
+$\downarrow$ \\
+\hline
+\fbox{\parbox{0.15\textwidth}{\centering \textbf{Хранилище}}} \\
+\hline
+\end{tabular}
+\caption{Схема взаимодействия подсистем}
+\label{fig:system_interaction}
+\end{figure}
+
 
 Пользовательский интерфейс взаимодействует исключительно с API-сервером через протокол HTTP/REST. VAE-модуль является изолированной вычислительной подсистемой без прямого доступа к хранилищам данных --- этим обеспечивается независимость логики сжатия от деталей реализации хранения.
 
@@ -103,7 +133,11 @@ Minnen 2018~\cite{minnen2018}\newline (VAE + авторегрессия) & $-55\
 где $M \in \{128, 192\}$ --- размерность латентного пространства (конфигурируется). Итоговый даунсэмплинг: $16 \times$. Для входного изображения $C \times H \times W$ латентное представление имеет размер $M \times (H/16) \times (W/16)$.
 
 Функция активации GDN~\cite{balle2015gdn}:
-$$[\text{GDN}(\mathbf{u})]_i = \frac{u_i}{\left(\beta_i + \sum\nolimits_j \gamma_{ij}\, |u_j|^2\right)^{1/2}}, \quad \beta_i > 0,\; \gamma_{ij} \geq 0$$
+
+\begin{equation}
+[\text{GDN}(\mathbf{u})]_i = \frac{u_i}{\left(\beta_i + \sum\nolimits_j \gamma_{ij}\, |u_j|^2\right)^{1/2}}, \quad \beta_i > 0,\; \gamma_{ij} \geq 0
+\end{equation}
+
 где $\mathbf{u}$ --- входной тензор активаций;
     $u_i$ --- активация $i$-го канала;
     $\beta_i$ --- обучаемое смещение для $i$-го канала ($\beta_i > 0$);
@@ -167,7 +201,11 @@ $$[\text{GDN}(\mathbf{u})]_i = \frac{u_i}{\left(\beta_i + \sum\nolimits_j \gamma
 \subsubsection{Управление битрейтом через уровни качества}
 
 Для покрытия диапазона практических задач обучается набор из $K = 6$ моделей с различными значениями параметра $\lambda$ в функции потерь. Функция потерь при обучении:
-$$\mathcal{L} = d(\mathbf{x}, \hat{\mathbf{x}}) + \lambda \left(-\log_2 p(\hat{\mathbf{y}}|\hat{\mathbf{z}}) - \log_2 p(\hat{\mathbf{z}})\right)$$
+
+\begin{equation}
+\mathcal{L} = d(\mathbf{x}, \hat{\mathbf{x}}) + \lambda \left(-\log_2 p(\hat{\mathbf{y}}|\hat{\mathbf{z}}) - \log_2 p(\hat{\mathbf{z}})\right)
+\end{equation}
+
 где $\mathcal{L}$ --- общая функция потерь;
     $d(\mathbf{x}, \hat{\mathbf{x}})$ --- мера искажения (MSE или $1 - \text{MS-SSIM}$);
     $\mathbf{x}$ --- исходное изображение;
@@ -213,7 +251,11 @@ $$\mathcal{L} = d(\mathbf{x}, \hat{\mathbf{x}}) + \lambda \left(-\log_2 p(\hat{\
 \textbf{Шаг 1. Предобработка.} Изображение считывается в массив $\mathbf{x} \in [0,255]^{H \times W \times 3}$ и нормализуется: $\mathbf{x}_{\text{norm}} = \mathbf{x} / 255$. Добавляется паддинг (padding) нулями до ближайших размеров, кратных 64: $H' = 64\lceil H/64 \rceil$, $W' = 64\lceil W/64 \rceil$.
 
 \textbf{Шаг 2. Прямой проход анализирующего преобразования.}
-$$\mathbf{y} = g_a(\mathbf{x}_{\text{norm}}) \in \mathbf{R}^{M \times (H'/16) \times (W'/16)}$$
+
+\begin{equation}
+\mathbf{y} = g_a(\mathbf{x}_{\text{norm}}) \in \mathbf{R}^{M \times (H'/16) \times (W'/16)}
+\end{equation}
+
 где $g_a$ --- анализирующее преобразование (энкодер);
     $\mathbf{x}_{\text{norm}}$ --- нормализованное изображение;
     $\mathbf{y}$ --- латентное представление;
@@ -221,7 +263,11 @@ $$\mathbf{y} = g_a(\mathbf{x}_{\text{norm}}) \in \mathbf{R}^{M \times (H'/16) \t
     $H'$, $W'$ --- размеры изображения с паддингом.
 
 \textbf{Шаг 3. Кодирование гиперлатентных кодов.}
-$$\mathbf{z} = h_a(|\mathbf{y}|), \quad \hat{\mathbf{z}} = \lfloor \mathbf{z} \rceil$$
+
+\begin{equation}
+\mathbf{z} = h_a(|\mathbf{y}|), \quad \hat{\mathbf{z}} = \lfloor \mathbf{z} \rceil
+\end{equation}
+
 где $h_a$ --- гиперэнкодер;
     $|\mathbf{y}|$ --- абсолютные значения латентного представления;
     $\mathbf{z}$ --- непрерывное гиперлатентное представление;
@@ -230,14 +276,22 @@ $$\mathbf{z} = h_a(|\mathbf{y}|), \quad \hat{\mathbf{z}} = \lfloor \mathbf{z} \r
 Квантованные гиперлатентные коды $\hat{\mathbf{z}}$ кодируются арифметическим кодером с факторизованным априорным распределением $p(\hat{\mathbf{z}}) = \prod_i p(\hat{z}_i)$, параметры которого обучаются как часть модели.
 
 \textbf{Шаг 4. Оценка параметров энтропийной модели.}
-$$(\mu, \sigma) = h_s(\hat{\mathbf{z}}), \quad \mu, \sigma \in \mathbf{R}^{M \times (H'/16) \times (W'/16)}$$
+
+\begin{equation}
+(\mu, \sigma) = h_s(\hat{\mathbf{z}}), \quad \mu, \sigma \in \mathbf{R}^{M \times (H'/16) \times (W'/16)}
+\end{equation}
+
 где $h_s$ --- гипердекодер;
     $\mu$ --- тензор средних значений для условного гауссовского распределения;
     $\sigma$ --- тензор стандартных отклонений для условного гауссовского распределения;
     $M$ --- число каналов (совпадает с размерностью $\mathbf{y}$).
 
 \textbf{Шаг 5. Квантование и энтропийное кодирование латентных кодов.}
-$$\hat{\mathbf{y}} = \lfloor \mathbf{y} \rceil$$
+
+\begin{equation}
+\hat{\mathbf{y}} = \lfloor \mathbf{y} \rceil
+\end{equation}
+
 где $\mathbf{y}$ --- непрерывное латентное представление;
     $\hat{\mathbf{y}}$ --- квантованное латентное представление;
     $\lfloor \cdot \rceil$ --- операция округления до ближайшего целого.
@@ -258,7 +312,11 @@ $$\hat{\mathbf{y}} = \lfloor \mathbf{y} \rceil$$
 \textbf{Шаг 4. Арифметическое декодирование $\hat{\mathbf{y}}$.} С условным распределением $\mathcal{N}(\mu, \sigma^2)$ восстанавливаются латентные коды $\hat{\mathbf{y}}$.
 
 \textbf{Шаг 5. Прямой проход синтезирующего преобразования.}
-$$\hat{\mathbf{x}} = g_s(\hat{\mathbf{y}}) \in [0,1]^{3 \times H' \times W'}$$
+
+\begin{equation}
+\hat{\mathbf{x}} = g_s(\hat{\mathbf{y}}) \in [0,1]^{3 \times H' \times W'}
+\end{equation}
+
 где $g_s$ --- синтезирующее преобразование (декодер);
     $\hat{\mathbf{y}}$ --- квантованное латентное представление;
     $\hat{\mathbf{x}}$ --- восстановленное изображение;
@@ -337,7 +395,7 @@ $22 + L_z$ & $L_y$ & bytes & Поток $\hat{\mathbf{y}}$ (латентные �
 \caption{Эндпоинты REST API}
 \label{tab:api_endpoints}
 \small
-\begin{tabular}{|p{1.5cm}|p{4.5cm}|p{6cm}|}
+\begin{tabular}{|p{1.5cm}|p{6.5cm}|p{6cm}|}
 \hline
 \textbf{Метод} & \textbf{URL} & \textbf{Описание} \\
 \hline
@@ -349,7 +407,7 @@ GET & \texttt{/api/v1/status/\{task\_id\}} & Статус задачи: \texttt{
 \hline
 GET & \texttt{/api/v1/result/\{task\_id\}} & Результат и метрики завершённой задачи \\
 \hline
-GET & \texttt{/api/v1/download/\{task\_id\}/\{type\}} & Скачивание файла (\texttt{vae}, \texttt{png}, \texttt{original}) \\
+GET & \texttt{/api/v1/download/\{task\_id\}\newline/\{type\}} & Скачивание файла (\texttt{vae}, \texttt{png}, \texttt{original}) \\
 \hline
 GET & \texttt{/api/v1/history} & История задач текущей сессии \\
 \hline
@@ -397,7 +455,7 @@ GET & \texttt{/api/v1/health} & Healthcheck: статус сервиса и мо
 \caption{Компоненты клиентского приложения}
 \label{tab:components}
 \small
-\begin{tabular}{|p{3.5cm}|p{8.5cm}|}
+\begin{tabular}{|p{4.3cm}|p{8.5cm}|}
 \hline
 \textbf{Компонент} & \textbf{Функция} \\
 \hline

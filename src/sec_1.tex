@@ -39,7 +39,7 @@
 
 \begin{figure}[H]
 \centering
-\includegraphics[width=0.85\textwidth]{./media/pdf/patent_google_vae.pdf}
+\includegraphics[width=1\textwidth]{./media/pdf/patent_google_vae.pdf}
 \caption{Структурная схема VAE-кодека с bits-back кодированием (патент US20200029084A1)}
 \label{fig:google_vae_scheme}
 \end{figure}
@@ -72,7 +72,7 @@
 
 \begin{figure}[H]
 \centering
-\includegraphics[width=0.75\textwidth]{./media/pdf/patent_qualcomm_bitrate.pdf}
+\includegraphics[width=1\textwidth]{./media/pdf/patent_qualcomm_bitrate.pdf}
 \caption{Схема управления битрейтом с обучаемым параметром масштабирования (патент US20220224926A1)}
 \label{fig:qualcomm_scheme}
 \end{figure}
@@ -109,7 +109,7 @@
 
 \begin{figure}[H]
 \centering
-\includegraphics[width=0.85\textwidth]{./media/pdf/patent_tencent_quality.pdf}
+\includegraphics[width=1\textwidth]{./media/pdf/patent_tencent_quality.pdf}
 \caption{Архитектура управления качеством через адаптивные параметры декодирования (патент US12363329)}
 \label{fig:tencent_scheme}
 \end{figure}
@@ -121,7 +121,11 @@
 \textbf{Патент US20210201157 (2021)~\cite{patent_mpeg_nnr2021}:}
 
 Патент описывает метод сжатия нейросетевых моделей через регуляризацию квантуемости весовых коэффициентов. Разработан в контексте стандарта ISO/IEC MPEG NNR (Neural Network Representation). Защищает итеративный процесс дообучения с дополнительным членом потерь:
-$$\mathcal{L}(\Theta) = \lambda_D \mathcal{L}_D(\Theta) + \lambda_Q \mathcal{L}_Q(\Theta),$$
+
+\begin{equation}
+\mathcal{L}(\Theta) = \lambda_D \mathcal{L}_D(\Theta) + \lambda_Q \mathcal{L}_Q(\Theta)
+\end{equation},
+
 где $\mathcal{L}(\Theta)$ --- общая функция потерь;
     $\Theta$ --- параметры нейронной сети;
     $\mathcal{L}_D(\Theta)$ --- потеря на обучающих данных (accuracy loss);
@@ -137,21 +141,21 @@ $$\mathcal{L}(\Theta) = \lambda_D \mathcal{L}_D(\Theta) + \lambda_Q \mathcal{L}_
 \caption{Анализ ключевых патентов в области нейросетевого сжатия изображений}
 \label{tab:patent_analysis}
 \small
-\begin{tabular}{|p{2.3cm}|p{1.5cm}|p{1.3cm}|p{3cm}|p{2.5cm}|p{1.5cm}|}
+\begin{tabular}{|p{4cm}|p{1.3cm}|p{3cm}|p{3cm}|p{1.5cm}|}
 \hline
-\textbf{Номер патента} & \textbf{Правообладатель} & \textbf{Год} & \textbf{Ключевое защищаемое решение} & \textbf{Отличие от открытых работ} & \textbf{Статус} \\
+\textbf{Номер патента} & \textbf{Год} & \textbf{Ключевое защищаемое решение} & \textbf{Отличие от открытых работ} & \textbf{Статус} \\
 \hline
-US20200029084A1 & Google LLC & 2020 & VAE-кодирование, bits-back coding & Запатентованная схема bits-back & Опубл. \\
+US20200029084A1 & 2020 & VAE-кодирование, bits-back coding & Запатентованная схема bits-back & Опубл. \\
 \hline
-US10909728B1 & Google LLC & 2021 & SR-энкодер, deep perceptual loss & SR как основа энкодера & Выдан \\
+US10909728B1 & 2021 & SR-энкодер, deep perceptual loss & SR как основа энкодера & Выдан \\
 \hline
-US20220224926A1 & Qualcomm Inc. & 2022 & Переменный битрейт, scaling parameter & Обучаемый поканальный масштаб & Опубл. \\
+US20220224926A1 & 2022 & Переменный битрейт, scaling parameter & Обучаемый поканальный масштаб & Опубл. \\
 \hline
-US20230379469A1 & --- & 2023 & INN-кодирование, FlowGAN & FlowGAN, split quantisation & Опубл. \\
+US20230379469A1& 2023 & INN-кодирование, FlowGAN & FlowGAN, split quantisation & Опубл. \\
 \hline
-US12363329 & Tencent & 2025 & SDP/ADP управление QF & Контроль качества при декодировании & Выдан \\
+US12363329 & 2025 & SDP/ADP управление QF & Контроль качества при декодировании & Выдан \\
 \hline
-US20210201157 & --- & 2021 & Квантуемостная регуляризация & Нет VAE; итеративная регуляризация & Опубл. \\
+US20210201157 & 2021 & Квантуемостная регуляризация & Нет VAE; итеративная регуляризация & Опубл. \\
 \hline
 \end{tabular}
 \end{table}
@@ -272,7 +276,7 @@ JPEG 2000~\cite{jpeg2000}, стандартизованный в ISO/IEC 15444-1
 \caption{Сравнительные характеристики форматов сжатия с учётом патентного статуса}
 \label{tab:traditional_formats}
 \small
-\begin{tabular}{|p{1.7cm}|p{0.8cm}|p{1.5cm}|p{1.2cm}|p{1.8cm}|p{1.8cm}|p{1.7cm}|}
+\begin{tabular}{|p{1.7cm}|p{0.8cm}|p{1.5cm}|p{1.2cm}|p{1.8cm}|p{2.4cm}|p{2.5cm}|}
 \hline
 \textbf{Формат} & \textbf{Год} & \textbf{Тип сжатия} & \textbf{Прозр.} & \textbf{Сжатие к JPEG} & \textbf{Патентный статус} & \textbf{Применение} \\
 \hline
@@ -313,7 +317,11 @@ $^\dagger$ В 2000-х имел патентные ограничения, бол
 \end{itemize}
 
 Функция оптимизации (rate-distortion objective):
-$$\mathcal{L} = \underbrace{-\log_2 p_{\hat{\mathbf{y}}}(\hat{\mathbf{y}})}_{\text{битрейт } R} + \lambda \cdot \underbrace{d(\mathbf{x}, \hat{\mathbf{x}})}_{\text{искажение } D},$$
+
+\begin{equation}
+\mathcal{L} = \underbrace{-\log_2 p_{\hat{\mathbf{y}}}(\hat{\mathbf{y}})}_{\text{битрейт } R} + \lambda \cdot \underbrace{d(\mathbf{x}, \hat{\mathbf{x}})}_{\text{искажение } D}
+\end{equation},
+
 где $\mathcal{L}$ --- функция потерь;
     $p_{\hat{\mathbf{y}}}(\hat{\mathbf{y}})$ --- вероятностное распределение квантованного латентного представления;
     $\lambda$ --- параметр компромисса между битрейтом и качеством ($\lambda > 0$);
@@ -328,7 +336,11 @@ $$\mathcal{L} = \underbrace{-\log_2 p_{\hat{\mathbf{y}}}(\hat{\mathbf{y}})}_{\te
 Toderici et al.~\cite{toderici2017} первыми предложили рекуррентную нейронную сеть для полноразмерного сжатия изображений. Система итеративно кодирует остаточный сигнал: каждая итерация уточняет реконструкцию, накапливая биты. Ключевое преимущество --- одна обученная модель обслуживает произвольный битрейт через варьирование числа итераций.
 
 Ballé et al.~\cite{balle2016} предложили первую сквозную оптимизированную LIC-систему на основе компрессивного VAE с факторизованными априорными распределениями. Ключевым техническим вкладом стала функция активации GDN (Generalized Divisive Normalization)~\cite{balle2015gdn}:
-$$\tilde{u}_i = \frac{u_i}{\left(\beta_i + \sum_j \gamma_{ij} u_j^2\right)^{1/2}},$$
+
+\begin{equation}
+\tilde{u}_i = \frac{u_i}{\left(\beta_i + \sum_j \gamma_{ij} u_j^2\right)^{1/2}}
+\end{equation},
+
 где $\tilde{u}_i$ --- нормализованная активация $i$-го канала;
     $u_i$ --- входная активация $i$-го канала;
     $\beta_i$ --- обучаемое смещение для $i$-го канала;
@@ -339,7 +351,11 @@ $$\tilde{u}_i = \frac{u_i}{\left(\beta_i + \sum_j \gamma_{ij} u_j^2\right)^{1/2}
 \textbf{Этап 2. Гиперприорные и авторегрессионные модели (2018--2020):}
 
 Minnen et al.~\cite{minnen2018} ввели двухуровневую иерархию латентных переменных: гиперприорная модель использует дополнительную нейронную сеть для кодирования пространственных зависимостей в $\mathbf{y}$ через сторонние коды $\hat{\mathbf{z}}$. Суммарный битрейт:
-$$R = R_{\hat{\mathbf{y}}} + R_{\hat{\mathbf{z}}} \approx -\log_2 p(\hat{\mathbf{y}}|\hat{\mathbf{z}}) - \log_2 p(\hat{\mathbf{z}}),$$
+
+\begin{equation}
+R = R_{\hat{\mathbf{y}}} + R_{\hat{\mathbf{z}}} \approx -\log_2 p(\hat{\mathbf{y}}|\hat{\mathbf{z}}) - \log_2 p(\hat{\mathbf{z}})
+\end{equation},
+
 где $R$ --- суммарный битрейт;
     $\hat{\mathbf{y}}$ --- квантованное латентное представление изображения;
     $\hat{\mathbf{z}}$ --- квантованное гиперприорное представление;
@@ -398,7 +414,11 @@ Ge et al.~\cite{ge2024nlic} разработали NLIC с контекстно-
 Пусть $\mathbf{x}$ --- наблюдаемые данные (изображение), $\mathbf{z}$ --- скрытые (латентные) переменные. Истинное апостериорное распределение $p(\mathbf{z}|\mathbf{x})$ вычислительно неудобно. VAE аппроксимирует его параметрическим распределением $q_\phi(\mathbf{z}|\mathbf{x})$ (вариационный вывод).
 
 Функция потерь получается как отрицательная нижняя вариационная граница (ELBO):
-$$\mathcal{L}_{VAE} = \underbrace{\mathrm{E}_{q_\phi(\mathbf{z}|\mathbf{x})}[-\log p_\theta(\mathbf{x}|\mathbf{z})]}_{\text{ошибка реконструкции}} + \underbrace{D_{KL}(q_\phi(\mathbf{z}|\mathbf{x}) \| p(\mathbf{z}))}_{\text{KL-регуляризация}}$$
+
+\begin{equation}
+\mathcal{L}_{VAE} = \underbrace{\mathrm{E}_{q_\phi(\mathbf{z}|\mathbf{x})}[-\log p_\theta(\mathbf{x}|\mathbf{z})]}_{\text{ошибка реконструкции}} + \underbrace{D_{KL}(q_\phi(\mathbf{z}|\mathbf{x}) \| p(\mathbf{z}))}_{\text{KL-регуляризация}}
+\end{equation}
+
 где $\mathcal{L}_{VAE}$ --- функция потерь вариационного автоенкодера (ELBO);
     $q_\phi(\mathbf{z}|\mathbf{x})$ --- вариационное апостериорное распределение с параметрами $\phi$;
     $p_\theta(\mathbf{x}|\mathbf{z})$ --- вероятность реконструкции с параметрами $\theta$;
@@ -407,7 +427,11 @@ $$\mathcal{L}_{VAE} = \underbrace{\mathrm{E}_{q_\phi(\mathbf{z}|\mathbf{x})}[-\l
     $\mathrm{E}$ --- математическое ожидание.
 
 Типично $q_\phi(\mathbf{z}|\mathbf{x}) = \mathcal{N}(\mathbf{z};\, \mu_\phi(\mathbf{x}),\, \sigma^2_\phi(\mathbf{x})\mathbf{I})$, $p(\mathbf{z}) = \mathcal{N}(0, \mathbf{I})$. При этом:
-$$D_{KL}(q_\phi \| p) = \frac{1}{2}\sum_{j=1}^{J}\left(1 + \log\sigma_j^2 - \mu_j^2 - \sigma_j^2\right)$$
+
+\begin{equation}
+D_{KL}(q_\phi \| p) = \frac{1}{2}\sum_{j=1}^{J}\left(1 + \log\sigma_j^2 - \mu_j^2 - \sigma_j^2\right)
+\end{equation}
+
 где $J$ --- размерность латентного пространства;
     $\mu_j$ --- среднее значение $j$-го измерения латентного распределения;
     $\sigma_j^2$ --- дисперсия $j$-го измерения латентного распределения.
@@ -415,7 +439,11 @@ $$D_{KL}(q_\phi \| p) = \frac{1}{2}\sum_{j=1}^{J}\left(1 + \log\sigma_j^2 - \mu_
 \textit{Трюк репараметризации:}
 
 Прямое сэмплирование $\mathbf{z} \sim q_\phi(\mathbf{z}|\mathbf{x})$ не допускает обратного распространения градиентов. Трюк репараметризации переносит стохастичность в вспомогательную переменную:
-$$\mathbf{z} = \mu_\phi(\mathbf{x}) + \sigma_\phi(\mathbf{x}) \odot \boldsymbol{\epsilon}, \quad \boldsymbol{\epsilon} \sim \mathcal{N}(0, \mathbf{I})$$
+
+\begin{equation}
+\mathbf{z} = \mu_\phi(\mathbf{x}) + \sigma_\phi(\mathbf{x}) \odot \boldsymbol{\epsilon}, \quad \boldsymbol{\epsilon} \sim \mathcal{N}(0, \mathbf{I})
+\end{equation}
+
 где $\mathbf{z}$ --- латентная переменная;
     $\mu_\phi(\mathbf{x})$ --- среднее, вычисленное энкодером;
     $\sigma_\phi(\mathbf{x})$ --- стандартное отклонение, вычисленное энкодером;
@@ -436,7 +464,11 @@ Ballé et al.~\cite{balle2018} показали, что стандартный V
 \end{itemize}
 
 Функция потерь для компрессивного VAE:
-$$\mathcal{L} = d(\mathbf{x}, \hat{\mathbf{x}}) + \lambda \cdot \mathrm{E}_{\mathbf{y} \sim q(\mathbf{y}|\mathbf{x})}[-\log_2 p(\hat{\mathbf{y}})]$$
+
+\begin{equation}
+\mathcal{L} = d(\mathbf{x}, \hat{\mathbf{x}}) + \lambda \cdot \mathrm{E}_{\mathbf{y} \sim q(\mathbf{y}|\mathbf{x})}[-\log_2 p(\hat{\mathbf{y}})]
+\end{equation}
+
 где $d(\mathbf{x}, \hat{\mathbf{x}})$ --- мера искажения между оригиналом и реконструкцией;
     $\lambda$ --- множитель Лагранжа для битрейта;
     $\mathbf{y}$ --- непрерывное латентное представление;
@@ -445,7 +477,11 @@ $$\mathcal{L} = d(\mathbf{x}, \hat{\mathbf{x}}) + \lambda \cdot \mathrm{E}_{\mat
     $p(\hat{\mathbf{y}})$ --- распределение для энтропийного кодирования.
 
 Параметр $\lambda$ играет роль, аналогичную множителю Лагранжа в задаче минимизации битрейта при ограничении на качество:
-$$\min_{f_a, f_s, p_{\hat{\mathbf{y}}}} R \quad \text{при} \quad D \leq D_0,$$
+
+\begin{equation}
+\min_{f_a, f_s, p_{\hat{\mathbf{y}}}} R \quad \text{при} \quad D \leq D_0
+\end{equation},
+
 где $f_a$ --- анализирующее преобразование (энкодер);
     $f_s$ --- синтезирующее преобразование (декодер);
     $R$ --- битрейт;
@@ -495,7 +531,11 @@ VAE-сжатие~\cite{cheng2024vae_compression} & 10--20$\times$ & Минима
 \textbf{$\beta$-VAE~\cite{higgins2017}:}
 
 Higgins et al. показали, что усиление веса KL-члена ($\beta > 1$) побуждает латентное пространство обучать разделённые (disentangled) представления, где каждое измерение $z_j$ соответствует одному независимому фактору вариации данных:
-$$\mathcal{L}_{\beta\text{-VAE}} = \mathrm{E}[-\log p_\theta(\mathbf{x}|\mathbf{z})] + \beta \cdot D_{KL}(q_\phi(\mathbf{z}|\mathbf{x}) \| p(\mathbf{z}))$$
+
+\begin{equation}
+\mathcal{L}_{\beta\text{-VAE}} = \mathrm{E}[-\log p_\theta(\mathbf{x}|\mathbf{z})] + \beta \cdot D_{KL}(q_\phi(\mathbf{z}|\mathbf{x}) \| p(\mathbf{z}))
+\end{equation}
+
 где $\mathcal{L}_{\beta\text{-VAE}}$ --- функция потерь $\beta$-VAE;
     $\beta$ --- коэффициент усиления регуляризации ($\beta > 1$ для разделённых представлений);
     $p_\theta(\mathbf{x}|\mathbf{z})$ --- вероятность реконструкции;
@@ -509,7 +549,11 @@ $$\mathcal{L}_{\beta\text{-VAE}} = \mathrm{E}[-\log p_\theta(\mathbf{x}|\mathbf{
 \textbf{Условный VAE (CVAE)~\cite{sohn2015cvae}:}
 
 CVAE расширяет VAE включением условной информации $\mathbf{c}$ в энкодер и декодер:
-$$q_\phi(\mathbf{z}|\mathbf{x}, \mathbf{c}) = \mathcal{N}(\mathbf{z};\, \mu_\phi(\mathbf{x}, \mathbf{c}),\, \sigma^2_\phi(\mathbf{x}, \mathbf{c})\mathbf{I})$$
+
+\begin{equation}
+q_\phi(\mathbf{z}|\mathbf{x}, \mathbf{c}) = \mathcal{N}(\mathbf{z};\, \mu_\phi(\mathbf{x}, \mathbf{c}),\, \sigma^2_\phi(\mathbf{x}, \mathbf{c})\mathbf{I})
+\end{equation}
+
 где $q_\phi(\mathbf{z}|\mathbf{x}, \mathbf{c})$ --- условное апостериорное распределение;
     $\mathbf{c}$ --- вектор условной информации (битрейт, тип изображения и др.);
     $\mu_\phi(\mathbf{x}, \mathbf{c})$ --- среднее, вычисленное условным энкодером;
@@ -539,7 +583,11 @@ Blau и Michaeli (2019) формализовали \textit{трилемму} с�
 \subsubsection{GAN-based сжатие: HiFiC}
 
 Mentzer et al.~\cite{mentzer2020} предложили High-Fidelity Generative Image Compression (HiFiC) --- первую систему GAN-based LIC с систематической оптимизацией всех компонентов. Функция потерь:
-$$\mathcal{L} = R + \lambda_D \cdot D + \lambda_P \cdot P,$$
+
+\begin{equation}
+\mathcal{L} = R + \lambda_D \cdot D + \lambda_P \cdot P
+\end{equation},
+
 где $\mathcal{L}$ --- общая функция потерь HiFiC;
     $R$ --- битрейт (rate);
     $D$ --- искажение (distortion), например MSE или MS-SSIM;
@@ -575,7 +623,11 @@ Ghouse et al.~\cite{ghouse2024dirac} предложили DIRAC (Diffusion-based
 \subsubsection{Объективные дистортивные метрики}
 
 \textbf{PSNR (Peak Signal-to-Noise Ratio):}
-$$\text{PSNR} = 10\log_{10}\frac{\text{MAX}_I^2}{\text{MSE}}, \quad \text{MSE} = \frac{1}{HWC}\sum_{i,j,c}(x_{ijc} - \hat{x}_{ijc})^2$$
+
+\begin{equation}
+\text{PSNR} = 10\log_{10}\frac{\text{MAX}_I^2}{\text{MSE}}, \quad \text{MSE} = \frac{1}{HWC}\sum_{i,j,c}(x_{ijc} - \hat{x}_{ijc})^2
+\end{equation}
+
 где $\text{MAX}_I$ --- максимальное возможное значение пикселя (255 для 8-битных изображений);
     $\text{MSE}$ --- среднеквадратичная ошибка;
     $H$ --- высота изображения в пикселях;
@@ -588,7 +640,11 @@ $$\text{PSNR} = 10\log_{10}\frac{\text{MAX}_I^2}{\text{MSE}}, \quad \text{MSE} =
 \textbf{MS-SSIM (Multi-Scale Structural Similarity):}~\cite{wang2004ssim}
 
 Метрика SSIM оценивает три компонента: яркость $l(\mathbf{x}, \hat{\mathbf{x}})$, контраст $c(\mathbf{x}, \hat{\mathbf{x}})$ и структуру $s(\mathbf{x}, \hat{\mathbf{x}})$:
-$$\text{SSIM} = l(\mathbf{x}, \hat{\mathbf{x}})^\alpha \cdot c(\mathbf{x}, \hat{\mathbf{x}})^\beta \cdot s(\mathbf{x}, \hat{\mathbf{x}})^\gamma$$
+
+\begin{equation}
+\text{SSIM} = l(\mathbf{x}, \hat{\mathbf{x}})^\alpha \cdot c(\mathbf{x}, \hat{\mathbf{x}})^\beta \cdot s(\mathbf{x}, \hat{\mathbf{x}})^\gamma
+\end{equation}
+
 где $l(\mathbf{x}, \hat{\mathbf{x}})$ --- компонента яркости (luminance);
     $c(\mathbf{x}, \hat{\mathbf{x}})$ --- компонента контраста (contrast);
     $s(\mathbf{x}, \hat{\mathbf{x}})$ --- компонента структуры (structure);
@@ -606,7 +662,11 @@ MS-SSIM вычисляет SSIM на нескольких масштабах ($M
 \textbf{LPIPS (Learned Perceptual Image Patch Similarity)~\cite{zhang2018lpips}:}
 
 Zhang et al. показали, что признаки, извлечённые из предобученных CNN (VGG-16, AlexNet, SqueezeNet), являются высококоррелированными с человеческими суждениями о перцептуальном сходстве. LPIPS вычисляет $L_2$-расстояние между активациями выбранных слоёв:
-$$\text{LPIPS}(\mathbf{x}, \hat{\mathbf{x}}) = \sum_l \frac{1}{H_l W_l}\sum_{h,w}\|w_l \odot (\phi_l^{hw}(\mathbf{x}) - \phi_l^{hw}(\hat{\mathbf{x}}))\|_2^2,$$
+
+\begin{equation}
+\text{LPIPS}(\mathbf{x}, \hat{\mathbf{x}}) = \sum_l \frac{1}{H_l W_l}\sum_{h,w}\|w_l \odot (\phi_l^{hw}(\mathbf{x}) - \phi_l^{hw}(\hat{\mathbf{x}}))\|_2^2
+\end{equation},
+
 где $l$ --- индекс слоя нейронной сети;
     $H_l$, $W_l$ --- высота и ширина карты признаков слоя $l$;
     $\phi_l^{hw}(\mathbf{x})$ --- активация слоя $l$ в позиции $(h,w)$ для изображения $\mathbf{x}$;
@@ -617,7 +677,11 @@ $$\text{LPIPS}(\mathbf{x}, \hat{\mathbf{x}}) = \sum_l \frac{1}{H_l W_l}\sum_{h,w
 \textbf{FID (Fréchet Inception Distance)~\cite{heusel2017fid}:}
 
 Измеряет расстояние Фреше между распределениями признаков реальных и восстановленных изображений в признаковом пространстве Inception-v3. Метрика чувствительна как к качеству отдельных изображений, так и к разнообразию набора:
-$$\text{FID}(\mathcal{X}, \hat{\mathcal{X}}) = \|\mu - \hat{\mu}\|^2 + \mathrm{tr}\left(\Sigma + \hat{\Sigma} - 2(\Sigma\hat{\Sigma})^{1/2}\right)$$
+
+\begin{equation}
+\text{FID}(\mathcal{X}, \hat{\mathcal{X}}) = \|\mu - \hat{\mu}\|^2 + \mathrm{tr}\left(\Sigma + \hat{\Sigma} - 2(\Sigma\hat{\Sigma})^{1/2}\right)
+\end{equation}
+
 где $\mathcal{X}$ --- набор реальных изображений;
     $\hat{\mathcal{X}}$ --- набор восстановленных изображений;
     $\mu$, $\hat{\mu}$ --- векторы средних значений признаков для реальных и восстановленных изображений;
@@ -629,13 +693,21 @@ $$\text{FID}(\mathcal{X}, \hat{\mathcal{X}}) = \|\mu - \hat{\mu}\|^2 + \mathrm{t
 \subsubsection{Битрейтные метрики и оценка кривых rate-distortion}
 
 \textbf{Bits Per Pixel (BPP):}
-$$\text{BPP} = \frac{\text{Размер сжатого файла (биты)}}{\text{Ширина} \times \text{Высота}}$$
+
+\begin{equation}
+\text{BPP} = \frac{\text{Размер сжатого файла (биты)}}{\text{Ширина} \times \text{Высота}}
+\end{equation}
+
 Нормализованная мера, не зависящая от разрешения изображения. Для цветного изображения с глубиной 8 бит несжатый BPP $= 24$.
 
 \textbf{BD-rate~\cite{bjontegaard2001}:}
 
 Метрика Бьёнтегорда измеряет среднюю разницу в битрейте между двумя системами при одинаковом качестве через интегрирование по диапазону RD-кривой. Вычисляется аппроксимацией кубическим сплайном четырёх рабочих точек:
-$$\text{BD-rate} = \frac{\int_{Q_1}^{Q_2} r_1(Q) dQ - \int_{Q_1}^{Q_2} r_2(Q) dQ}{\int_{Q_1}^{Q_2} dQ}$$
+
+\begin{equation}
+\text{BD-rate} = \frac{\int_{Q_1}^{Q_2} r_1(Q) dQ - \int_{Q_1}^{Q_2} r_2(Q) dQ}{\int_{Q_1}^{Q_2} dQ}
+\end{equation}
+
 Отрицательное значение BD-rate означает экономию битрейта при том же качестве. Типичный диапазон значимых улучшений: $-5\%$ до $-30\%$ относительно JPEG.
 
 \subsection{Анализ вычислительной сложности и практическая применимость}
@@ -709,7 +781,7 @@ CompressAI (Facebook Research / Meta) --- наиболее широко испо
 \caption{Комплексное сравнение систем сжатия изображений}
 \label{tab:compression_comparison}
 \small
-\begin{tabular}{|p{2.5cm}|p{1.5cm}|p{1.5cm}|p{1.8cm}|p{1.8cm}|p{2.2cm}|}
+\begin{tabular}{|p{2.5cm}|p{1.5cm}|p{1.5cm}|p{1.8cm}|p{2.3cm}|p{2.7cm}|}
 \hline
 \textbf{Система} & \textbf{Сжатие / JPEG} & \textbf{PSNR (дБ)} & \textbf{Перцепт. качество} & \textbf{Сложность} & \textbf{Патентный статус} \\
 \hline
@@ -750,5 +822,3 @@ $^\dagger$ Коэффициент сжатия для параметров не�
 \textbf{3. Нейросетевые методы} достигают лучших показателей rate-distortion по сравнению с традиционными кодеками. VAE-based архитектуры~\cite{balle2018} обеспечивают принципиальную основу; гиперприорные~\cite{minnen2018} и контекстные~\cite{he2021,cheng2022} модели существенно улучшают энтропийное кодирование. Основное препятствие для промышленного применения --- вычислительная сложность, превышающая традиционные методы в 100--10000 раз~\cite{zhang2024empirical}.
 
 \textbf{4. Специфика VAE для сжатия}: вероятностное моделирование латентного пространства обеспечивает естественную регуляризацию и управляемость через параметр $\lambda$. Применение VAE для сжатия параметров нейросетевых моделей~\cite{cheng2024vae_compression} показывает коэффициенты 10--20$\times$, превосходящие pruning~\cite{han2015pruning} по соотношению сжатие/качество. Ключевая открытая проблема --- адаптация VAE-регуляризации к требованиям дискретного квантования при энтропийном кодировании.
-
-\textbf{5. Направления дальнейших исследований}: разработка лёгких VAE-архитектур с оптимальным RDC-балансом; интеграция CVAE~\cite{sohn2015cvae} для управляемого сжатия; применение $\beta$-VAE~\cite{higgins2017} с адаптивным параметром для различных типов изображений; исследование гибридных подходов, объединяющих VAE-регуляризацию с перцептуальными метриками~\cite{zhang2018lpips,heusel2017fid}.
