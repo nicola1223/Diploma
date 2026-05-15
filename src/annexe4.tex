@@ -1,0 +1,124 @@
+% Листинг 1: Архитектура модели CompactVAE (backend/app/ml/model.py)
+\begin{lstlisting}[style=CodeListing, caption={Архитектура модели CompactVAE (model.py)}, label={lst:model}]
+class GDN(nn.Module):
+    """Generalized Divisive Normalization."""
+    def __init__(self, channels, inverse=False, epsilon=1e-6):
+        super().__init__()
+        self.inverse = inverse
+        self.epsilon = epsilon
+        self.beta  = nn.Parameter(torch.ones(channels))
+        self.gamma = nn.Parameter(torch.eye(channels) * 0.1)
+
+    def forward(self, x):
+        beta  = F.softplus(self.beta) + self.epsilon
+        gamma = F.softplus(self.gamma).view(x.shape[1], x.shape[1], 1, 1)
+        norm  = torch.sqrt(F.conv2d(x.pow(2), gamma, beta) + self.epsilon)
+        return x * norm if self.inverse else x / norm
+
+
+class CompactVAE(nn.Module):
+    """Compact Balle-style analysis/synthesis transform."""
+    def __init__(self, latent_channels=128, hidden_channels=128,
+                 quant_scale=16.0):
+        super().__init__()
+        C, M = hidden_channels, latent_channels
+        self.quant_scale = quant_scale
+        self.analysis = nn.Sequential(
+            nn.Conv2d(3, C, 5, stride=2, padding=2), GDN(C),
+            nn.Conv2d(C, C, 5, stride=2, padding=2), GDN(C),
+            nn.Conv2d(C, C, 5, stride=2, padding=2), GDN(C),
+            nn.Conv2d(C, M, 5, stride=2, padding=2),
+        )
+        self.synthesis = nn.Sequential(
+            nn.ConvTranspose2d(M, C, 5, stride=2, padding=2, output_padding=1),
+            GDN(C, inverse=True),
+            nn.ConvTranspose2d(C, C, 5, stride=2, padding=2, output_padding=1),
+            GDN(C, inverse=True),
+            nn.ConvTranspose2d(C, C, 5, stride=2, padding=2, output_padding=1),
+            GDN(C, inverse=True),
+            nn.ConvTranspose2d(C, 3, 5, stride=2, padding=2, output_padding=1),
+            nn.Sigmoid(),
+        )
+
+    def forward(self, x):
+        y = self.analysis(x)
+        if self.training:
+            noise = torch.empty_like(y).uniform_(
+                -0.5 / self.quant_scale, 0.5 / self.quant_scale)
+            y_hat = y + noise
+        else:
+            y_hat = torch.round(y * self.quant_scale) / self.quant_scale
+        return self.synthesis(y_hat), y
+\end{lstlisting}
+
+\vspace{1em}
+
+% Листинг 2: Функция кодирования изображения (backend/app/ml/bitstream.py, фрагмент)
+\begin{lstlisting}[style=CodeListing, caption={Кодирование изображения в payload (bitstream.py)}, label={lst:encode}]
+LATENT_MARKER   = b"LAT1"
+RESIDUAL_STEPS  = {1: 0, 2: 32, 3: 24, 4: 16, 5: 12, 6: 8}
+
+def encode_image_to_latent_payload(image, quality):
+    encoder, decoder = _onnx_sessions(quality)
+    padded, orig_w, orig_h, pad_w, pad_h = _pad_to_multiple(image, 16)
+    arr    = np.asarray(padded, dtype=np.float32) / 255.0
+    tensor = np.transpose(arr, (2, 0, 1))[None, ...]
+
+    y_hat = encoder.run(None, {"image": tensor})[0]   # int16 latents
+    x_hat_arr = decoder.run(None, {
+        "latent": y_hat.astype(np.float32)})[0]
+
+    latent       = y_hat.squeeze(0).astype(np.int16)
+    reconstructed = _numpy_to_image(x_hat_arr[0], orig_w, orig_h)
+    residual, residual_step = _residual_for_quality(
+        image, reconstructed, quality)
+
+    buf = io.BytesIO()
+    np.savez_compressed(
+        buf, y=latent,
+        original_size=np.array([orig_w, orig_h], dtype=np.int32),
+        padded_size  =np.array([pad_w,  pad_h],  dtype=np.int32),
+        residual     =residual,
+        residual_step=np.array([residual_step],   dtype=np.int16),
+    )
+    reconstructed = _apply_residual(reconstructed, residual, residual_step)
+    return LATENT_MARKER + buf.getvalue(), reconstructed
+\end{lstlisting}
+
+\vspace{1em}
+
+% Листинг 3: Основные маршруты FastAPI (backend/app/main.py, фрагмент)
+\begin{lstlisting}[style=CodeListing, caption={Маршруты REST API (main.py)}, label={lst:routes}]
+@app.post("/api/v1/compress", response_model=TaskCreated)
+async def compress(
+    background_tasks: BackgroundTasks,
+    file   : UploadFile = File(...),
+    quality: int        = Form(3),
+    storage: StorageService = Depends(get_storage),
+    current_user: AuthUser  = Depends(require_user),
+) -> TaskCreated:
+    if quality < 1 or quality > 6:
+        raise HTTPException(422, "quality must be between 1 and 6")
+    task_id = new_task_id()
+    now     = time.time()
+    input_path = await storage.save_upload(file, task_id)
+    vae_path   = storage.output_path(task_id, "compressed.vae")
+    png_path   = storage.output_path(task_id, "reconstructed.png")
+    store.add(TaskRecord(
+        task_id=task_id, user_id=current_user.user_id,
+        operation="compress", quality=quality,
+        filename=file.filename, created_at=now, updated_at=now,
+        original_path=str(input_path),
+    ))
+    background_tasks.add_task(
+        run_compress_task, store, task_id, input_path, vae_path, png_path)
+    return TaskCreated(task_id=task_id, status=TaskStatus.pending)
+
+
+@app.get("/api/v1/status/{task_id}")
+def status(task_id: str,
+           current_user: AuthUser = Depends(require_user)):
+    record = _get_task(task_id, current_user)
+    return {"task_id": task_id,
+            "status": record.status, "error": record.error}
+\end{lstlisting}

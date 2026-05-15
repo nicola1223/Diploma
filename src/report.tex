@@ -1,5 +1,44 @@
 \input{../bsuir_tex/preamble}
 \usepackage{float}
+\usepackage{amssymb}
+\usepackage{pdflscape}
+\usepackage{tikz}
+\usetikzlibrary{shapes.geometric, shapes.misc, arrows.meta, positioning, calc}
+\tikzset{
+  blkstart/.style={rectangle, rounded corners=8pt,
+    minimum width=5cm, minimum height=0.75cm,
+    text centered, draw=black, fill=gray!20, font=\small},
+  blkproc/.style={rectangle,
+    minimum width=9cm, minimum height=0.75cm,
+    text width=8.8cm, text centered, draw=black, fill=white, font=\small},
+  blkdec/.style={diamond, aspect=4,
+    minimum width=9cm, minimum height=0.75cm,
+    text centered, draw=black, fill=white, font=\small},
+  blkio/.style={trapezium, trapezium left angle=80, trapezium right angle=100,
+    minimum width=7cm, minimum height=0.75cm,
+    text centered, draw=black, fill=white, font=\small},
+  blkarr/.style={-{Stealth[length=5pt]}, thick},
+}
+
+% Вариант \annex без \newpage — для использования внутри \begin{landscape},
+% где \clearpage уже выполнен самим окружением.
+\newcommand{\annexnoclear}[2]{%
+  \stepcounter{equation_annex}%
+  \begin{center}%
+    \textbf{ПРИЛОЖЕНИЕ \annexAlph{equation_annex}}\\%
+    (\textbf{#1})\\%
+    \textbf{#2}%
+  \end{center}%
+  \addtocline{section}{%
+    \texorpdfstring{%
+      \global\hangindent=\annexTocIndent\relax
+      \global\hangafter=1\relax
+      Приложение \annexAlph{equation_annex} (#1) #2%
+    }{%
+      Приложение \annexAlph{equation_annex} (#1) #2%
+    }%
+  }%
+}
 
 \begin{document}
 

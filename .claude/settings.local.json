@@ -1,0 +1,26 @@
+{
+  "permissions": {
+    "allow": [
+      "Read(//c/Users/belch/AppData/Roaming/Claude/local-agent-mode-sessions/skills-plugin/56c93d37-6212-4550-a4db-d783b3ea02a8/0623def0-71fc-4484-b9af-b63e43cb52af/skills/docx/**)",
+      "Bash(extract-text \"C:\\\\Users\\\\belch\\\\Downloads\\\\ТЭО_VAE_С1_2026.docx\")",
+      "Bash(pandoc \"C:\\\\Users\\\\belch\\\\Downloads\\\\ТЭО_VAE_С1_2026.docx\" -o \"C:\\\\Users\\\\belch\\\\Downloads\\\\ТЭО_VAE_С1_2026.md\")",
+      "PowerShell(pandoc \"C:\\\\Users\\\\belch\\\\Downloads\\\\���_VAE_�1_2026.docx\" -o \"C:\\\\Users\\\\belch\\\\Downloads\\\\���_VAE_�1_2026.md\" 2>&1)",
+      "Bash(docker run *)",
+      "Bash(pip show *)",
+      "Bash(pip install *)",
+      "PowerShell(Set-Location \"C:\\\\LaTeX\\\\Диплом\"; $env:MSYS_NO_PATHCONV = \"1\"; python compile.py)",
+      "PowerShell(Select-String -Path \"C:\\\\Users\\\\belch\\\\.claude\\\\projects\\\\C--LaTeX-------\\\\41393534-9013-4c24-8315-929e7f4323d4\\\\tool-results\\\\ba5uukl1z.txt\" -Pattern \"Error|error!|Output written|pages\\\\\\)\" | Select-Object -Last 30 | ForEach-Object { $_.Line })",
+      "Bash(cd /c/ai_compressor && find . -maxdepth 3 -type f \\\\\\( -name \"*.py\" -o -name \"*.tsx\" -o -name \"*.jsx\" -o -name \"*.json\" -o -name \"Dockerfile\" -o -name \"*.txt\" -o -name \"*.md\" \\\\\\) | head -60)",
+      "Bash(python compile.py)",
+      "Bash(python -c ' *)",
+      "Bash(python \"C:/LaTeX/fix_sec5b.py\")",
+      "Bash(MSYS_NO_PATHCONV=1 docker run --rm -v \"C:/LaTeX/Диплом:/test\" -w /test ghcr.io/fcsan-bsuir/bsuir_tex:main sh -c \"make -C src all 2>&1 | grep -E 'Overfull|Output written'\")",
+      "Bash(python \"C:/LaTeX/fix_sec5c.py\")",
+      "Bash(python \"C:/LaTeX/fix_sec5e.py\")",
+      "Bash(MSYS_NO_PATHCONV=1 docker run --rm -v \"C:/LaTeX/Диплом:/test\" -w /test ghcr.io/fcsan-bsuir/bsuir_tex:main sh -c \"make -C src all 2>&1 | grep -E 'lines 171|Output written'\")",
+      "Bash(python \"C:/LaTeX/fix_sec5f.py\")",
+      "Bash(python3 -c ' *)",
+      "Bash(python scripts/office/unpack.py \"C:/Users/belch/Downloads/ТЭО_Бульчук_260801.docx\" \"C:/LaTeX/teo_unpacked/\")"
+    ]
+  }
+}

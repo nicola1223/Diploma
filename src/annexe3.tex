@@ -1,0 +1,71 @@
+\begin{tikzpicture}[node distance=0.3cm]
+
+\node (start) [blkstart] {НАЧАЛО};
+
+\node (in1) [blkio, below=of start]
+  {Входной файл контейнера \texttt{.vae}};
+
+\node (p1) [blkproc, below=of in1]
+  {Считать заголовок 28\,байт; извлечь magic, версию, $q$, $W$, $H$, длину, CRC};
+
+\node (d1) [blkdec, below=of p1]
+  {Magic = \texttt{VAE!} и версия допустима?};
+
+\node (err1) [blkproc, right=3.0cm of d1, fill=gray!10]
+  {\texttt{CodecError}: неверный формат};
+
+\node (p2) [blkproc, below=of d1]
+  {Считать payload (длина из заголовка); вычислить CRC-32(payload)};
+
+\node (d2) [blkdec, below=of p2]
+  {CRC совпадает?};
+
+\node (err2) [blkproc, right=3.0cm of d2, fill=gray!10]
+  {\texttt{CodecError}: нарушена целостность};
+
+\node (d3) [blkdec, below=of d2]
+  {Маркер = \texttt{LAT1}?};
+
+\node (pa1) [blkproc, below=of d3]
+  {Распаковать \texttt{npz}: $\hat{\mathbf{y}}$, original\_size, $\mathbf{r}$, $s_r$};
+
+\node (pa2) [blkproc, below=of pa1]
+  {Синтез: $\hat{\mathbf{x}} = g_s(\hat{\mathbf{y}}/16) \cdot 255$};
+
+\node (pa3) [blkproc, below=of pa2]
+  {Применить коррекцию остатком: $\hat{\mathbf{x}} \mathrel{+}= \mathbf{r} \cdot s_r$ (если $s_r > 0$)};
+
+\node (pb1) [blkproc, right=3.5cm of pa1, fill=white]
+  {zlib-распаковка payload};
+
+\node (pb2) [blkproc, below=of pb1]
+  {JPEG-декодирование в RGB};
+
+\node (p3) [blkproc, below=of pa3]
+  {Обрезка до $W \times H$ (удаление padding)};
+
+\node (out1) [blkio, below=of p3]
+  {Восстановленное изображение PNG};
+
+\node (stop) [blkstart, below=of out1] {КОНЕЦ};
+
+\draw [blkarr] (start) -- (in1);
+\draw [blkarr] (in1) -- (p1);
+\draw [blkarr] (p1) -- (d1);
+\draw [blkarr] (d1) -- node[right, font=\small] {Нет} (err1);
+\draw [blkarr] (d1) -- node[right, font=\small] {Да} (p2);
+\draw [blkarr] (p2) -- (d2);
+\draw [blkarr] (d2) -- node[right, font=\small] {Нет} (err2);
+\draw [blkarr] (d2) -- node[right, font=\small] {Да} (d3);
+\draw [blkarr] (d3) -- node[right, font=\small] {Да} (pa1);
+\draw [blkarr] (pa1) -- (pa2);
+\draw [blkarr] (pa2) -- (pa3);
+\draw [blkarr] (d3.east) -- ++(3.5,0) node[above, font=\small, xshift=-1.5cm] {Нет}
+               |- (pb1.west);
+\draw [blkarr] (pb1) -- (pb2);
+\draw [blkarr] (pa3) -- (p3);
+\draw [blkarr] (pb2.south) |- (p3.east);
+\draw [blkarr] (p3) -- (out1);
+\draw [blkarr] (out1) -- (stop);
+
+\end{tikzpicture}

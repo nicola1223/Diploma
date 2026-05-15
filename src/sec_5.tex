@@ -1,0 +1,189 @@
+\section{Разработка алгоритма работы серверной части}
+
+Данный раздел описывает алгоритм функционирования серверной части системы нейросетевого сжатия изображений, реализованной на основе асинхронного HTTP-сервера FastAPI. Серверная часть обеспечивает приём запросов от клиентского приложения, управление задачами обработки изображений, взаимодействие с VAE-кодеком и хранение результатов.
+
+\subsection{Архитектура серверной части}
+
+Серверная часть реализована по принципу трёхуровневой архитектуры и включает следующие компоненты:
+
+\begin{itemize}
+    \item \textbf{Уровень маршрутизации} --- FastAPI Router, принимающий HTTP-запросы и направляющий их к соответствующим обработчикам
+    \item \textbf{Уровень бизнес-логики} --- сервисный слой, реализующий логику управления задачами, взаимодействием с VAE-кодеком и метриками качества
+    \item \textbf{Уровень данных} --- модуль доступа к PostgreSQL (SQLAlchemy ORM) и файловому хранилищу
+\end{itemize}
+
+Серверная часть предоставляет REST API в соответствии с архитектурным стилем REST~\cite{fielding2000rest}. Перечень основных эндпоинтов представлен в таблице~\ref{tab:api_endpoints}.
+
+\begin{table}[H]
+\caption{Эндпоинты REST API серверной части}
+\label{tab:api_endpoints}
+\begin{tabular}{|p{1.5cm}|>{\footnotesize\ttfamily\raggedright\arraybackslash}p{6cm}|p{6cm}|}
+\hline
+\textbf{Метод} & \textbf{Путь} & \textbf{Описание} \\
+\hline
+POST & /api/v1/auth/register & Регистрация пользователя (возвращает JWT-токен) \\
+\hline
+POST & /api/v1/auth/login & Аутентификация (возвращает JWT-токен) \\
+\hline
+GET  & /api/v1/auth/me & Данные текущего авторизованного пользователя \\
+\hline
+GET  & /api/v1/health & Статус сервиса, доступные уровни качества \\
+\hline
+POST & /api/v1/compress & Запуск задачи сжатия изображения \\
+\hline
+POST & /api/v1/decompress & Запуск задачи декомпрессии файла \texttt{.vae} \\
+\hline
+GET  & /api/v1/status/\{task\_id\} & Статус задачи (pending / running / done / error) \\
+\hline
+GET  & /api/v1/result/\{task\_id\} & Полный результат задачи с метриками \\
+\hline
+GET  & /api/v1/history & История задач текущего пользователя \\
+\hline
+GET  & /api/v1/download/\{task\_id\}/\newline\{kind\} & Скачивание файла (kind: original\,/\,vae\,/\,png) \\
+\hline
+\end{tabular}
+\end{table}
+
+\subsection{Алгоритм обработки запроса на сжатие}
+
+Обработка запроса на сжатие изображения выполняется асинхронно для обеспечения неблокирующей работы сервера при одновременном обслуживании нескольких пользователей. Алгоритм представлен на рисунке~\ref{fig:compress_algo}.
+
+\begin{figure}[H]
+\centering
+\small
+\begin{tabular}{|p{0.85\textwidth}|}
+\hline
+\textbf{Алгоритм обработки запроса на сжатие} \\
+\hline
+\textbf{Вход:} multipart/form-data (файл изображения, уровень качества $q \in [1..6]$), \\
+\quad\quad\quad Bearer-токен в заголовке \texttt{Authorization} \\
+\textbf{Выход:} JSON \{task\_id, status: ``pending''\} \\
+\hline
+\textbf{Шаг 1. Аутентификация:} \\
+\quad --- Извлечение JWT из заголовка \texttt{Authorization: Bearer \{token\}} \\
+\quad --- Верификация подписи, проверка TTL (7 дней) \\
+\quad --- При ошибке: HTTP 401 \\
+\hline
+\textbf{Шаг 2. Валидация входных данных:} \\
+\quad --- Проверка $q \in [1..6]$: при нарушении HTTP 422 \\
+\quad --- Проверка MIME-типа и размера файла ($\leq 20$~МБ): при нарушении HTTP 400 \\
+\hline
+\textbf{Шаг 3. Создание задачи:} \\
+\quad --- Генерация \texttt{task\_id} (UUID4), сохранение файла в \texttt{storage/\{task\_id\}/input\{ext\}} \\
+\quad --- Запись в БД: \texttt{status=pending}, \texttt{user\_id}, \texttt{quality}, \texttt{filename}, \texttt{created\_at} \\
+\quad --- Добавление фоновой задачи:\newline
+	\quad\quad\quad\texttt{BackgroundTasks.add\_task(run\_compress\_task, ...)} \\
+\quad --- Немедленный возврат: HTTP 200 + \{task\_id, status: ``pending''\} \\
+\hline
+\textbf{Шаг 4. Выполнение сжатия (фоновая задача):} \\
+\quad --- Обновление статуса: \texttt{running} \\
+\quad --- Загрузка ONNX-сессий: \texttt{compact\_vae\_q\{q\}\_encoder.onnx} / \texttt{\_decoder.onnx} \\
+\quad --- Вызов \texttt{encode\_to\_vae}: запись \texttt{compressed.vae} и \texttt{reconstructed.png} \\
+\hline
+\textbf{Шаг 5. Вычисление метрик и сохранение результата:} \\
+\quad --- Вычисление PSNR, MS-SSIM, LPIPS (= $1 - \text{MS-SSIM}$), BPP, compression\_ratio \\
+\quad --- Запись метрик в поле \texttt{metrics} (JSONB), обновление \texttt{updated\_at} \\
+\quad --- Обновление статуса: \texttt{done}; при исключении: \texttt{error} + \texttt{error\_message} \\
+\hline
+\end{tabular}
+\caption{Алгоритм обработки запроса на сжатие изображения}
+\label{fig:compress_algo}
+\end{figure}
+
+\subsection{Алгоритм получения статуса задачи}
+
+Клиентское приложение опрашивает сервер о статусе задачи через эндпоинт \texttt{GET /api/task/\{id\}}. Алгоритм обработки запроса статуса представлен на рисунке~\ref{fig:status_algo}.
+
+\begin{figure}[H]
+\centering
+\small
+\begin{tabular}{|p{0.85\textwidth}|}
+\hline
+\textbf{Алгоритм получения статуса задачи} \\
+\hline
+\textbf{Вход:} task\_id (UUID), Bearer-токен в заголовке \texttt{Authorization} \\
+\textbf{Выход:} JSON \{task\_id, status, error\} \\
+\hline
+\textbf{Шаг 1.} Аутентификация: верификация JWT, получение \texttt{user\_id} \\
+\quad --- При ошибке: HTTP 401 \\
+\hline
+\textbf{Шаг 2.} Поиск задачи в БД по \texttt{task\_id} \\
+\quad --- Не найдена: HTTP 404 \\
+\hline
+\textbf{Шаг 3.} Проверка принадлежности задачи пользователю \\
+\quad --- \texttt{task.user\_id} $\neq$ \texttt{current\_user.user\_id}: HTTP 404 (защита от перебора) \\
+\hline
+\textbf{Шаг 4.} Возврат статуса: \{task\_id, status, error\} \\
+\quad --- Для получения полного результата с метриками: \texttt{GET /api/v1/result/\{task\_id\}} \\
+\hline
+\end{tabular}
+\caption{Алгоритм получения статуса задачи}
+\label{fig:status_algo}
+\end{figure}
+
+\subsection{Управление состоянием задач и конкурентность}
+
+Для обеспечения корректной обработки нескольких одновременных запросов применяется механизм \texttt{BackgroundTasks} фреймворка FastAPI. Каждый запрос на сжатие или декомпрессию регистрирует фоновую задачу (\texttt{background\_tasks.add\_task}), которая выполняется в том же событийном цикле \texttt{asyncio} после отправки ответа клиенту.
+
+Инференс через ONNX Runtime выполняется синхронно в фоновой задаче. ONNX-сессии кэшируются в памяти с помощью \texttt{@lru\_cache(maxsize=6)} --- по одной сессии энкодера и декодера на каждый из 6 уровней качества. Это исключает накладные расходы на повторную инициализацию модели при последовательных запросах.
+
+Изоляция данных пользователей обеспечивается на уровне базы данных: при каждом запросе к задачам проверяется соответствие \texttt{task.user\_id == current\_user.user\_id}; несовпадение возвращает HTTP 404 (защита от перебора идентификаторов).
+
+\subsection{Схема взаимодействия с базой данных}
+
+Для хранения метаданных задач используется PostgreSQL с ORM SQLAlchemy. Модель данных включает две таблицы: \texttt{tasks} и \texttt{sessions}. Структура таблицы задач представлена в таблице~\ref{tab:db_tasks}.
+
+\begin{table}[H]
+\caption{Структура таблиц базы данных}
+\label{tab:db_tasks}
+\small
+\begin{tabular}{|p{3.5cm}|p{3cm}|p{7cm}|}
+\hline
+\textbf{Поле} & \textbf{Тип} & \textbf{Описание} \\
+\hline
+\multicolumn{3}{|l|}{\textit{Таблица \texttt{tasks}}} \\
+\hline
+\texttt{task\_id} & TEXT (PK) & Первичный ключ задачи \\
+\hline
+\texttt{user\_id} & TEXT (FK) & Идентификатор пользователя \\
+\hline
+\texttt{operation} & TEXT & Тип операции: \texttt{compress} / \texttt{decompress} \\
+\hline
+\texttt{status} & TEXT & Статус: \texttt{pending} / \texttt{running} / \texttt{done} / \texttt{error} \\
+\hline
+\texttt{quality} & INTEGER & Уровень качества $q \in [1..6]$ \\
+\hline
+\texttt{filename} & TEXT & Исходное имя загруженного файла \\
+\hline
+\texttt{metrics} & JSONB & PSNR, MS-SSIM, LPIPS, BPP, compression\_ratio, encode\_ms \\
+\hline
+\texttt{error} & TEXT & Сообщение об ошибке (при \texttt{error}) \\
+\hline
+\texttt{created\_at} & DOUBLE PRECISION & Unix-время создания задачи \\
+\hline
+\texttt{updated\_at} & DOUBLE PRECISION & Unix-время последнего обновления \\
+\hline
+\multicolumn{3}{|l|}{\textit{Таблица \texttt{users}}} \\
+\hline
+\texttt{user\_id} & TEXT (PK) & Уникальный идентификатор пользователя \\
+\hline
+\texttt{username} & TEXT (UNIQUE) & Логин пользователя \\
+\hline
+\texttt{password\_hash} & TEXT & Хэш пароля (PBKDF2, 200\,000 итераций) \\
+\hline
+\texttt{created\_at} & DOUBLE PRECISION & Unix-время регистрации \\
+\hline
+\end{tabular}
+\end{table}
+
+\subsection{Выводы}
+
+В данном разделе разработан алгоритм работы серверной части системы нейросетевого сжатия на основе FastAPI. Основные результаты:
+
+\begin{enumerate}
+    \item Спроектирован REST API из шести эндпоинтов, обеспечивающих полный цикл операций: сжатие, декомпрессия, мониторинг задач, история
+    \item Разработан асинхронный алгоритм обработки запросов с немедленным возвратом \texttt{task\_id} и фоновым выполнением, обеспечивающий неблокирующий ввод-вывод
+    \item Реализован механизм управления конкурентностью на основе семафора, ограничивающий число одновременных задач инференса тремя, что предотвращает перегрузку ресурсов сервера
+    \nopagebreak[4]
+    \item Разработана схема базы данных для хранения метаданных задач и метрик качества
+\end{enumerate}

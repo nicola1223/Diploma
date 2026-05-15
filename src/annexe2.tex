@@ -1,0 +1,63 @@
+\begin{tikzpicture}[node distance=0.3cm]
+
+\node (start) [blkstart] {НАЧАЛО};
+
+\node (in1) [blkio, below=of start]
+  {Входной файл изображения (PNG / JPEG / WebP / BMP)};
+
+\node (p1) [blkproc, below=of in1]
+  {Открыть PIL; EXIF-поворот; RGBA $\to$ RGB (белый фон)};
+
+\node (p2) [blkproc, below=of p1]
+  {Padding до ближайшего кратного 16};
+
+\node (p3) [blkproc, below=of p2]
+  {Нормализация: $\mathbf{x} = \mathbf{I}/255 \in [0,1]$};
+
+\node (p4) [blkproc, below=of p3]
+  {Кодирующее преобразование: $\mathbf{y} = g_a(\mathbf{x})$};
+
+\node (p5) [blkproc, below=of p4]
+  {Квантование: $\hat{\mathbf{y}} = \lfloor \mathbf{y} \cdot 16 \rceil$ (\texttt{int16})};
+
+\node (p6) [blkproc, below=of p5]
+  {Декодирующее преобразование: $\hat{\mathbf{x}} = g_s(\hat{\mathbf{y}}/16)$};
+
+\node (d1) [blkdec, below=of p6]
+  {Уровень качества $q \geq 3$?};
+
+\node (p7) [blkproc, below=of d1]
+  {Вычисление остатка: $\mathbf{r} = \lfloor(\mathbf{I}_{\mathrm{orig}} - \hat{\mathbf{x}}{\cdot}255)/s_r\rceil$};
+
+\node (p8) [blkproc, below=of p7]
+  {Сериализация \texttt{npz}($\hat{\mathbf{y}}$, sizes, $\mathbf{r}$, $s_r$); сжатие zlib};
+
+\node (p9) [blkproc, below=of p8]
+  {Вычисление CRC-32(payload)};
+
+\node (p10) [blkproc, below=of p9]
+  {Запись заголовка 28\,байт + маркер \texttt{LAT1} + payload};
+
+\node (out1) [blkio, below=of p10]
+  {Файл контейнера \texttt{.vae}};
+
+\node (stop) [blkstart, below=of out1] {КОНЕЦ};
+
+\draw [blkarr] (start) -- (in1);
+\draw [blkarr] (in1) -- (p1);
+\draw [blkarr] (p1) -- (p2);
+\draw [blkarr] (p2) -- (p3);
+\draw [blkarr] (p3) -- (p4);
+\draw [blkarr] (p4) -- (p5);
+\draw [blkarr] (p5) -- (p6);
+\draw [blkarr] (p6) -- (d1);
+\draw [blkarr] (d1) -- node[right, font=\small] {Да} (p7);
+\draw [blkarr] (d1.east) -- ++(3,0) node[above, font=\small, xshift=-1.2cm] {Нет}
+               |- (p8.east);
+\draw [blkarr] (p7) -- (p8);
+\draw [blkarr] (p8) -- (p9);
+\draw [blkarr] (p9) -- (p10);
+\draw [blkarr] (p10) -- (out1);
+\draw [blkarr] (out1) -- (stop);
+
+\end{tikzpicture}
