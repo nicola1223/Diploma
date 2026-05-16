@@ -52,10 +52,12 @@
 \input{referat}
 
 \includepdf[pages=-,pagecommand={\thispagestyle{empty}}]{media/pdf/zadanie}
+% Задание печатается с двух сторон, но считается одной страницей (п.5 СТП)
+\addtocounter{page}{-1}
 
 \input{table_of_contents}
 
-\setcounter{page}{5}
+\setcounter{page}{6}
 
 \pagestyle{plain}
 
