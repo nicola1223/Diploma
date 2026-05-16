@@ -2,6 +2,7 @@
 \usepackage{float}
 \usepackage{amssymb}
 \usepackage{pdflscape}
+\usepackage{pdfpages}
 \usepackage{tikz}
 \usetikzlibrary{shapes.geometric, shapes.misc, arrows.meta, positioning, calc}
 \tikzset{
@@ -44,7 +45,13 @@
 
 \pagestyle{empty}
 
-\input{title}
+\includepdf[pages=-,pagecommand={\thispagestyle{empty}}]{media/pdf/title}
+
+\includepdf[pages=-,pagecommand={\thispagestyle{empty}}]{media/pdf/title_back}
+
+\input{referat}
+
+\includepdf[pages=-,pagecommand={\thispagestyle{empty}}]{media/pdf/zadanie}
 
 \input{table_of_contents}
 
