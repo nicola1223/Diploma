@@ -7,8 +7,16 @@
 \setlength{\cftbeforetoctitleskip}{-1.4cm}
 
 {
+% \pagestyle{empty} — убирает номера на всех страницах оглавления
+% \renewcommand{\thispagestyle}[1]{} — нейтрализует внутренний вызов \thispagestyle{plain}
+%   из \chapter*, который иначе перебивает empty-стиль.
+%   Используем \renewcommand вместо \let\thispagestyle\@gobble, т.к. \@gobble
+%   требует \makeatletter; без него \@gobble парсится как \@ (= \spacefactor\@m),
+%   что ломается в вертикальном режиме.
+% Оба эффекта локальны внутри группы {}.
+\pagestyle{empty}%
+\renewcommand{\thispagestyle}[1]{}
 \small\selectfont
 \tableofcontents
-% п.10 Оформление ПЗ: «страницу нумеруют» — номер на странице содержания ставится
-\newpage
 }
+\newpage
